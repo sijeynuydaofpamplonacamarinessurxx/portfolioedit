@@ -21,6 +21,9 @@ const FALLBACK_PROJECTS = [
   { id: "s5", title: "$900PC-FINAL", slug: "shortforms-900pc-final", category: "shortforms", videoUrl: "/videos/shortforms/$900PC-FINAL.mp4", thumbnailUrl: null, aspectRatio: "9:16", featured: false, sortOrder: 11, creator: "NwBuilds", subcategory: null, description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
   { id: "s6", title: "FOMO 2", slug: "shortforms-fomo-2", category: "shortforms", videoUrl: "/videos/shortforms/FOMO2.mp4", thumbnailUrl: null, aspectRatio: "9:16", featured: false, sortOrder: 0, creator: "@mattinvestz", subcategory: null, description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
   
+  { id: "s7", title: "SMASH-THAT-BARRIER", slug: "shortforms-smash-that-barrier", category: "shortforms", videoUrl: "/videos/shortforms/SMASH-THAT-BARRIER.mp4", thumbnailUrl: null, aspectRatio: "9:16", featured: false, sortOrder: 0, creator: null, subcategory: null, description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
+  { id: "s8", title: "DOCTOR-SAID-QUIT", slug: "shortforms-doctor-said-quit", category: "shortforms", videoUrl: "/videos/shortforms/DOCTOR-SAID-QUIT.mp4", thumbnailUrl: null, aspectRatio: "9:16", featured: false, sortOrder: 0, creator: null, subcategory: null, description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
+  
   // Longforms
   { id: "l1", title: "JAPAN-sample2", slug: "longforms-japan-sample2", category: "longforms", videoUrl: "/videos/longforms/JAPAN-sample2.mp4", thumbnailUrl: null, aspectRatio: "16:9", featured: false, sortOrder: 0, creator: null, subcategory: "Narrative", description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
 
