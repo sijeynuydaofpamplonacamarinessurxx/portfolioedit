@@ -26,7 +26,7 @@ const FALLBACK_PROJECTS = [
   
   // Longforms
   { id: "l1", title: "JAPAN-sample2", slug: "longforms-japan-sample2", category: "longforms", videoUrl: "/videos/longforms/JAPAN-sample2.mp4", thumbnailUrl: null, aspectRatio: "16:9", featured: false, sortOrder: 0, creator: null, subcategory: "Narrative", description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
-  { id: "l2", title: "Podcast BTS", slug: "longforms-podcast-bts", category: "longforms", videoUrl: "/videos/longforms/PODCAST-BTS.mp4", thumbnailUrl: null, aspectRatio: "16:9", featured: false, sortOrder: 0, creator: "VinceMotion", subcategory: "Collab project", description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
+  { id: "l2", title: "Podcast BTS", slug: "longforms-podcast-bts", category: "podcast", videoUrl: "/videos/longforms/PODCAST-BTS.mp4", thumbnailUrl: null, aspectRatio: "16:9", featured: false, sortOrder: 0, creator: "VinceMotion", subcategory: "Collab project", description: null, caseStudy: null, beforeUrl: null, afterUrl: null },
 
   // Cinematic
   { id: "c1", title: "FINAL SHI-2", slug: "cinematic-final-shi-2", category: "cinematic", videoUrl: "/videos/cinematic/FINAL SHI-2.mp4", thumbnailUrl: null, aspectRatio: "16:9", featured: false, sortOrder: 0, creator: "FilmCy", subcategory: null, description: null, caseStudy: null, beforeUrl: null, afterUrl: null },

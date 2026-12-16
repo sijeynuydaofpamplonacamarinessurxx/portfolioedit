@@ -30,6 +30,7 @@ export function formatFileSize(bytes: number): string {
 }
 
 export const CATEGORIES = [
+  { value: "podcast", label: "Podcast" },
   { value: "promotional", label: "Promotional" },
   { value: "shortforms", label: "Short form" },
   { value: "longforms", label: "Long form" },
@@ -38,6 +39,15 @@ export const CATEGORIES = [
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]["value"];
+
+/** Podcast shorts stay in Short form but also show under the Podcast tab */
+const ALSO_IN: Record<string, string[]> = {
+  podcast: ["shortforms-smash-that-barrier", "shortforms-doctor-said-quit", "shortforms-final5"],
+};
+
+export function inCategory(p: { category: string; slug: string }, category: string): boolean {
+  return p.category === category || (ALSO_IN[category]?.includes(p.slug) ?? false);
+}
 
 export function categoryLabel(category: string): string {
   return CATEGORIES.find((c) => c.value === category)?.label ?? category;

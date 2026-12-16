@@ -94,10 +94,10 @@ async function main() {
     data: { title: 'FilmCy logo animation', creator: 'FilmCy', featured: true, sortOrder: -30 },
   });
 
-  // Podcast BTS was a collab with Vince Motion
+  // Podcast BTS (a cold open, filed under Podcast) was a collab with Vince Motion
   await prisma.project.updateMany({
     where: { slug: 'longforms-podcast-bts' },
-    data: { title: 'Podcast BTS', creator: 'VinceMotion', subcategory: 'Collab project' },
+    data: { title: 'Podcast BTS', category: 'podcast',creator: 'VinceMotion', subcategory: 'Collab project' },
   });
 
   console.log('Done adding videos to the database!');

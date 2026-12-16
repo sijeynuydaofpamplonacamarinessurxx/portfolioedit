@@ -7,7 +7,7 @@ import VideoLightbox from "@/components/VideoLightbox";
 import CategoryFilter from "@/components/CategoryFilter";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import FeaturedProject, { FEATURED_PROJECT } from "@/components/FeaturedProject";
-import { CATEGORIES } from "@/lib/utils";
+import { CATEGORIES, inCategory } from "@/lib/utils";
 import { playPulse } from "@/lib/pulse";
 import { enableSmoothWheel } from "@/lib/smoothWheel";
 import { playCopySound, playOpenSound, playSelectSound } from "@/lib/sound";
@@ -419,7 +419,7 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
         const bOrder = order[b.category] ?? 2;
         return aOrder - bOrder;
       })
-      : projects.filter((p) => p.category === activeCategory);
+      : projects.filter((p) => inCategory(p, activeCategory));
 
   const heroTitle = settings?.heroTitle || "Video Editor & Motion Designer";
   const heroSubtitle = settings?.heroSubtitle || "Turning raw footage into cinematic stories";
@@ -637,7 +637,7 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
             onChange={setActiveCategory}
             counts={Object.fromEntries([
               ["all", projects.length],
-              ...CATEGORIES.map((cat) => [cat.value, projects.filter((p) => p.category === cat.value).length]),
+              ...CATEGORIES.map((cat) => [cat.value, projects.filter((p) => inCategory(p, cat.value)).length]),
             ])}
           />
 
