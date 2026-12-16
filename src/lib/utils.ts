@@ -42,7 +42,7 @@ export type Category = (typeof CATEGORIES)[number]["value"];
 
 /** Podcast shorts stay in Short form but also show under the Podcast tab */
 const ALSO_IN: Record<string, string[]> = {
-  podcast: ["shortforms-smash-that-barrier", "shortforms-doctor-said-quit", "shortforms-final5"],
+  podcast: ["shortforms-smash-that-barrier", "shortforms-final5"],
 };
 
 export function inCategory(p: { category: string; slug: string }, category: string): boolean {
