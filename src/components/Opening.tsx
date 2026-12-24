@@ -4,8 +4,12 @@ import { useEffect, useRef } from "react";
 import LoopClip from "@/components/LoopClip";
 import { setMotion, useMotionState } from "@/lib/motion";
 
-// The other promotional videos, floating at different depths (placed in globals.css)
-const FLOATERS = ["float-live", "float-doomsday", "bdparty", "float-cup"] as const;
+// More work, floating at different depths (placed in globals.css)
+const FLOATERS = ["float-live", "float-doomsday", "float-maurits", "float-cup"] as const;
+const LINKS = [
+  { id: "style", label: "Work" },
+  { id: "about", label: "About" },
+];
 const MAX_TURN = 5; // degrees the scene turns towards the pointer
 
 interface OpeningProps {
@@ -13,8 +17,8 @@ interface OpeningProps {
   showreelUrl?: string | null;
   /** Opens the promotional film; left out when there is none */
   onWatch?: (e: React.MouseEvent<HTMLElement>) => void;
-  onSeeWork: () => void;
-  onStart: () => void;
+  /** Scrolls to a section of the page */
+  onGo: (id: string) => void;
 }
 
 /**
@@ -22,7 +26,7 @@ interface OpeningProps {
  * in: the headline and small clips pass the viewer while the screen straightens and fills the view.
  * The motion is one CSS scroll timeline (see "Opening" in globals.css).
  */
-export default function Opening({ showreelUrl, onWatch, onSeeWork, onStart }: OpeningProps) {
+export default function Opening({ showreelUrl, onWatch, onGo }: OpeningProps) {
   const rootRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const motion = useMotionState();
@@ -71,28 +75,46 @@ export default function Opening({ showreelUrl, onWatch, onSeeWork, onStart }: Op
     <section ref={rootRef} className="op" aria-labelledby="op-title" onPointerMove={turn} onPointerLeave={settle}>
       <div className="op-stage">
         <div className="hero-grain" />
+        <header className="op-bar">
+          <span className="op-name">
+            SIJEY<span className="hero-title-dot">.</span>
+          </span>
+          <nav aria-label="Main">
+            {LINKS.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onGo(id);
+                }}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </header>
+
         <div ref={sceneRef} className="op-scene">
+          {/* Stands behind the film, which covers its lower edge like the lettering in the edits */}
+          <h1 id="op-title" className="op-title">
+            <span>Videos</span> <span>you can</span> <span>step inside.</span>
+          </h1>
+
           <div className="op-copy">
-            <div className="op-id">
-              <span className="op-name">
-                SIJEY<span className="hero-title-dot">.</span>
-              </span>
-              <span className="hero-chip">
-                <span className="hero-chip-dot" />
-                Available for new projects
-              </span>
-            </div>
-            <h1 id="op-title" className="op-title">
-              Videos you can <span>step inside.</span>
-            </h1>
-            <p className="op-sub">Video editor and motion designer for brands, events, creators and podcasts.</p>
-            <div className="hero-ctas op-ctas">
-              <button type="button" className="hero-btn hero-btn-primary" onClick={onSeeWork}>
-                See the work
-              </button>
-              <button type="button" className="hero-btn hero-btn-ghost" onClick={onStart}>
+            <p className="op-sub">
+              I&apos;m Sijey, a video editor and motion designer. You bring the brand, I build the way in.
+            </p>
+            <div className="op-ctas">
+              <button type="button" className="hero-btn hero-btn-primary" onClick={() => onGo("contact")}>
                 Start a project
               </button>
+              <span className="op-open">Open for new work</span>
+              {motion !== "auto" && (
+                <button type="button" className="op-motion" onClick={() => setMotion(motion === "still")}>
+                  {motion === "still" ? "Turn on motion" : "Turn off motion"}
+                </button>
+              )}
             </div>
           </div>
 
@@ -111,14 +133,7 @@ export default function Opening({ showreelUrl, onWatch, onSeeWork, onStart }: Op
           )}
         </div>
 
-        <div className="op-foot">
-          {!showreelUrl && <p className="op-credit">ADNU promotional film, with FilmCy</p>}
-          {motion !== "auto" && (
-            <button type="button" className="op-motion" onClick={() => setMotion(motion === "still")}>
-              {motion === "still" ? "Turn on motion" : "Turn off motion"}
-            </button>
-          )}
-        </div>
+        {!showreelUrl && <p className="op-credit">ADNU promotional film, with FilmCy</p>}
       </div>
     </section>
   );

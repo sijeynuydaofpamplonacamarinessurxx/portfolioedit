@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
-import { Outfit, Space_Grotesk } from "next/font/google";
+import { Archivo, Outfit, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const outfit = Outfit({
   variable: "--font-display",
   subsets: ["latin"],
+  display: "swap",
+});
+
+// Set narrow and heavy for headlines, like a film title card
+const archivo = Archivo({
+  variable: "--font-headline",
+  subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -38,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${spaceGrotesk.variable} h-full`}
+      className={`${outfit.variable} ${archivo.variable} ${spaceGrotesk.variable} h-full`}
     >
       <body className="min-h-full flex flex-col noise">{children}</body>
     </html>

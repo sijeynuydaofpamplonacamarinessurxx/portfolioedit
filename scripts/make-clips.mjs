@@ -17,6 +17,7 @@ const CLIPS = [
   ["float-live", `${PROMO}/BDYARNS.mp4`, 2.95, 2.8, 560, 28],
   ["float-doomsday", `${PROMO}/DOOMSDAY-WATCHPARTY.mp4`, 4.2, 2.9, 560, 28],
   ["float-cup", `${PROMO}/MATCHAHAN.mp4`, 5.1, 3.4, 560, 28],
+  ["float-maurits", MAURITS, 0.7, 2.95, 560, 28],
   ["podcast", MAURITS, 31.25, 3.1, 1280, 25],
   ["matchahan", `${PROMO}/MATCHAHAN.mp4`, 23, 6.3, 960, 25],
   ["backdraft", `${PROMO}/BDYARNS.mp4`, 0, 8.9, 960, 27],
@@ -24,7 +25,7 @@ const CLIPS = [
   ["doomsday", `${PROMO}/DOOMSDAY-WATCHPARTY.mp4`, 15.9, 4, 960, 27],
 ];
 // Poster moment, in seconds into the clip, where the first frame doesn't show the effect
-const POSTER_AT = { opening: 4, "opening-sm": 4, "float-live": 1, "float-doomsday": 2.5, "float-cup": 1.2, podcast: 1, matchahan: 5, backdraft: 2, bdparty: 0.4, doomsday: 1.5 };
+const POSTER_AT = { opening: 4, "opening-sm": 4, "float-live": 1, "float-doomsday": 2.5, "float-cup": 1.2, "float-maurits": 2.5, podcast: 1, matchahan: 5, backdraft: 2, bdparty: 0.4, doomsday: 1.5 };
 
 mkdirSync(OUT, { recursive: true });
 await Promise.all(

@@ -443,8 +443,7 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
       <Opening
         showreelUrl={settings?.showreelUrl}
         onWatch={spotlight && ((e) => openFeatured(e.currentTarget, e))}
-        onSeeWork={() => goTo("style")}
-        onStart={() => goTo("contact")}
+        onGo={goTo}
       />
 
       <PodcastSection projects={podcasts} onOpen={openFromCard} />
@@ -566,7 +565,7 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
       {/* ═══════════════════════════════════════════ */}
       {/* ABOUT SECTION: bio, tools and contacts */}
       {/* ═══════════════════════════════════════════ */}
-      <section ref={heroRef} className="hero about relative flex flex-col items-center justify-center overflow-hidden">
+      <section ref={heroRef} id="about" className="hero about relative flex flex-col items-center justify-center overflow-hidden">
         {/* Background video */}
         <video
           ref={heroVideoRef}
