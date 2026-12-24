@@ -3596,16 +3596,16 @@ button.op-screen {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="on"]) .op {
+  html[data-motion="off"] .op {
     height: 100svh;
     min-height: 34rem;
   }
 
-  html:not([data-motion="on"]) :is(.op-bar, .op-title, .op-copy, .op-screen, .op-float) {
+  html[data-motion="off"] :is(.op-bar, .op-title, .op-copy, .op-screen, .op-float) {
     animation: none;
   }
 
-  html:not([data-motion="on"]) :is(.op-scene, .clip-media) {
+  html[data-motion="off"] :is(.op-scene, .clip-media) {
     transition: none;
   }
 }
