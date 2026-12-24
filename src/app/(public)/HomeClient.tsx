@@ -1,13 +1,17 @@
 "use client";
 
-import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import WorkCarousel from "@/components/WorkCarousel";
 import VideoLightbox from "@/components/VideoLightbox";
 import CategoryFilter from "@/components/CategoryFilter";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import Opening from "@/components/Opening";
+import PodcastSection from "@/components/PodcastSection";
+import StyleSection from "@/components/StyleSection";
 import FeaturedProject, { FEATURED_PROJECT } from "@/components/FeaturedProject";
 import { CATEGORIES, inCategory } from "@/lib/utils";
+import { groupProjects } from "@/lib/sections";
 import { playPulse } from "@/lib/pulse";
 import { enableSmoothWheel } from "@/lib/smoothWheel";
 import { playCopySound, playOpenSound, playSelectSound } from "@/lib/sound";
@@ -50,6 +54,7 @@ const TOOLS = [
   { id: "davinci", label: "DaVinci Resolve", icon: "/assets/DAVINCILOGO.png", iconClassName: "w-8 h-8 object-contain grayscale contrast-125 brightness-150 opacity-80" },
   { id: "epidemic", label: "Epidemic Sound", icon: "/assets/epidemic-sounds.png", iconClassName: "w-8 h-8 object-contain grayscale contrast-125 brightness-150 opacity-80" },
   { id: "ocular", label: "Ocular Sounds", icon: "/assets/ocular-sounds.png", iconClassName: "w-10 h-10 object-contain grayscale contrast-125 brightness-150 opacity-80 scale-125" },
+  { id: "blender", label: "Blender", icon: "/assets/blender.svg", iconClassName: "w-8 h-8 object-contain opacity-80" },
 ] as const;
 
 const CONTACTS: readonly { id: ContactId; label: string; icon: string; iconClassName: string; value: string; href?: string }[] = [
@@ -153,7 +158,7 @@ const INQUIRY_BODY = `[Please fill out the details below before sending]
 
 Hi Sijey,
 
-Format (short-form, long-form, cinematic, other):
+Format (promotional, podcast, short-form, cinematic, other):
 
 Goal of the video:
 
@@ -409,9 +414,18 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
     window.history.replaceState(null, "", "/");
   }, []);
 
+  const { podcasts, spotlight, promos, rest } = useMemo(() => groupProjects(projects), [projects]);
+  // Empty categories have no tab; one appears as soon as it has a video
+  const categories = CATEGORIES.filter((cat) => rest.some((p) => inCategory(p, cat.value)));
+
+  const goTo = (id: string) => {
+    playSelectSound();
+    smoothScrollTo(document.getElementById(id));
+  };
+
   const filteredProjects =
     activeCategory === "all"
-      ? [...projects].sort((a, b) => {
+      ? [...rest].sort((a, b) => {
         // Featured projects lead the All tab, ahead of the category order
         if (a.featured !== b.featured) return a.featured ? -1 : 1;
         const order: Record<string, number> = { promotional: -1, shortforms: 0, longforms: 1 };
@@ -419,23 +433,146 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
         const bOrder = order[b.category] ?? 2;
         return aOrder - bOrder;
       })
-      : projects.filter((p) => inCategory(p, activeCategory));
+      : rest.filter((p) => inCategory(p, activeCategory));
 
   const heroTitle = settings?.heroTitle || "Video Editor & Motion Designer";
   const heroSubtitle = settings?.heroSubtitle || "Turning raw footage into cinematic stories";
 
   return (
     <>
+      <Opening
+        showreelUrl={settings?.showreelUrl}
+        onWatch={spotlight && ((e) => openFeatured(e.currentTarget, e))}
+        onSeeWork={() => goTo("style")}
+        onStart={() => goTo("contact")}
+      />
+
+      <PodcastSection projects={podcasts} onOpen={openFromCard} />
+
+      <StyleSection projects={projects} onOpen={openFromCard} />
+
+      {spotlight && <FeaturedProject onOpen={openFeatured} playerOpen={lightbox?.slug === FEATURED_PROJECT.slug} />}
+
+      {promos.length > 0 && (
+        <div className="sec sec-promos">
+          <WorkCarousel
+            label={spotlight ? "More promotional work" : "Promotional"}
+            projects={promos}
+            orientation="landscape"
+            onOpen={openFromCard}
+          />
+        </div>
+      )}
+
       {/* ═══════════════════════════════════════════ */}
-      {/* HERO SECTION */}
+      {/* WORK SECTION — Portfolio Grid */}
       {/* ═══════════════════════════════════════════ */}
-      <section ref={heroRef} className="hero relative flex flex-col items-center justify-center overflow-hidden">
+      <section id="work" style={{ padding: 'clamp(4rem, 10vh, 7rem) 0 clamp(4rem, 8vh, 6rem)' }}>
+        {/* Tabs, count and grid share one centred column so their edges line up.
+            (Inline padding/margins: the global reset overrides Tailwind spacing utilities.) */}
+        <div className="w-full" style={{ maxWidth: '2400px', margin: '0 auto', padding: '0 clamp(1rem, 3.5vw, 5rem)' }}>
+
+          <h2 className="work-title" style={{ marginBottom: "clamp(1.25rem, 3vh, 2rem)" }}>More work</h2>
+
+          <CategoryFilter
+            categories={categories}
+            active={activeCategory}
+            onChange={setActiveCategory}
+            counts={Object.fromEntries([
+              ["all", rest.length],
+              ...categories.map((cat) => [cat.value, rest.filter((p) => inCategory(p, cat.value)).length]),
+            ])}
+          />
+
+          {/* Video Grid */}
+          {filteredProjects.length === 0 ? (
+            <div className="text-center py-20">
+              <p className="text-[var(--color-text-muted)]">No projects in this category yet</p>
+            </div>
+          ) : (
+            <div className="work-groups">
+              {(() => {
+                const vertical = filteredProjects.filter((p) => p.aspectRatio === "9:16");
+                const landscape = filteredProjects.filter((p) => p.aspectRatio !== "9:16");
+                const single = vertical.length === 0 || landscape.length === 0;
+                const tabLabel = CATEGORIES.find((c) => c.value === activeCategory)?.label;
+                // Keyed by tab so switching categories starts a fresh carousel on its first clip
+                return (
+                  <>
+                    {vertical.length > 0 && (
+                      <WorkCarousel
+                        key={`v-${activeCategory}`}
+                        label={single && tabLabel ? tabLabel : "Short form, 9:16"}
+                        projects={vertical}
+                        orientation="vertical"
+                        onOpen={openFromCard}
+                      />
+                    )}
+                    {landscape.length > 0 && (
+                      <WorkCarousel
+                        key={`l-${activeCategory}`}
+                        label={single && tabLabel ? tabLabel : "Landscape, 16:9"}
+                        projects={landscape}
+                        orientation="landscape"
+                        onOpen={openFromCard}
+                      />
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════ */}
+      {/* BEFORE / AFTER SECTION */}
+      {/* ═══════════════════════════════════════════ */}
+      {beforeAfterProjects.length > 0 && (
+        <section className="py-16 sm:py-24 bg-[var(--color-surface-950)]">
+          <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
+            <div className="text-center mb-10 sm:mb-14">
+              <h2 className="text-2xl sm:text-3xl font-bold font-[family-name:var(--font-display)]">
+                Before & After
+              </h2>
+              <p className="text-sm text-[var(--color-text-muted)] mt-2 max-w-md mx-auto">
+                Drag the slider to see the transformation
+              </p>
+            </div>
+
+            <div className="space-y-8">
+              {beforeAfterProjects.map((project) => (
+                <div key={project.id} className="space-y-3">
+                  <BeforeAfterSlider
+                    beforeSrc={project.beforeUrl!}
+                    afterSrc={project.afterUrl!}
+                    isVideo={
+                      project.beforeUrl!.match(/\.(mp4|webm|mov)$/i) !== null
+                    }
+                    className="aspect-video"
+                  />
+                  <p className="text-sm text-[var(--color-text-muted)] text-center font-[family-name:var(--font-display)]">
+                    {project.title}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+
+
+      {/* ═══════════════════════════════════════════ */}
+      {/* ABOUT SECTION: bio, tools and contacts */}
+      {/* ═══════════════════════════════════════════ */}
+      <section ref={heroRef} className="hero about relative flex flex-col items-center justify-center overflow-hidden">
         {/* Background video */}
         <video
           ref={heroVideoRef}
           data-hero-video
-          src={settings?.showreelUrl || "/videos/about-me-bg.mp4"}
-          autoPlay
+          src="/videos/about-me-bg.mp4"
+          preload="none"
           muted
           loop
           playsInline
@@ -463,46 +600,15 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
         <div className="hero-content relative z-10 w-full flex flex-col md:flex-row items-center justify-center">
           {/* Left: Intro */}
           <div className="flex flex-col items-center md:items-start text-center md:text-left" style={{ gap: '1.25rem', padding: '0 1.25rem' }}>
-            <div className="hero-chip hero-rise" style={{ "--i": 0, "--exit-y": "150px" } as React.CSSProperties}>
-              <span className="hero-chip-dot" />
-              Available for new projects
-            </div>
             <div>
-              <h1 className="hero-title hero-rise text-[22vw] sm:text-[15vw] md:text-[6rem] lg:text-[10rem] font-bold font-[family-name:var(--font-display)] tracking-tighter uppercase leading-none" style={{ "--i": 1, "--exit-y": "120px" } as React.CSSProperties}>
+              <h2 className="hero-title hero-rise text-[22vw] sm:text-[15vw] md:text-[6rem] lg:text-[10rem] font-bold font-[family-name:var(--font-display)] tracking-tighter uppercase leading-none" style={{ "--i": 1, "--exit-y": "120px" } as React.CSSProperties}>
                 SIJEY<span className="hero-title-dot">.</span>
-              </h1>
+              </h2>
               <p className="hero-subtitle hero-rise" style={{ "--i": 2, "--exit-y": "95px" } as React.CSSProperties}>
-                Video editor and motion designer. Short-form, long-form and cinematic.
+                Video editor and motion designer.
               </p>
             </div>
-            <div className="hero-ctas hero-rise justify-center md:justify-start" style={{ "--i": 3, "--exit-y": "75px" } as React.CSSProperties}>
-              <a
-                href="#work"
-                className="hero-btn hero-btn-primary"
-                onClick={(e) => {
-                  e.preventDefault();
-                  playSelectSound();
-                  smoothScrollTo(document.getElementById("work"));
-                }}
-              >
-                Watch the work
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 5v14M6 13l6 6 6-6" />
-                </svg>
-              </a>
-              <a
-                href="#contact"
-                className="hero-btn hero-btn-ghost"
-                onClick={(e) => {
-                  e.preventDefault();
-                  playSelectSound();
-                  smoothScrollTo(document.getElementById("contact"));
-                }}
-              >
-                Start a project
-              </a>
-            </div>
-            {/* Leaves the site, so a quiet link rather than a third button competing with the two above */}
+            {/* Leaves the site, so a quiet link rather than a button */}
             <a
               href="https://filmcystudio.vercel.app/"
               target="_blank"
@@ -621,105 +727,6 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
 
       </section>
 
-      <FeaturedProject onOpen={openFeatured} playerOpen={lightbox?.slug === FEATURED_PROJECT.slug} />
-
-      {/* ═══════════════════════════════════════════ */}
-      {/* WORK SECTION — Portfolio Grid */}
-      {/* ═══════════════════════════════════════════ */}
-      <section id="work" style={{ padding: 'clamp(1rem, 3vh, 2rem) 0 clamp(4rem, 8vh, 6rem)' }}>
-        {/* Tabs, count and grid share one centred column so their edges line up.
-            (Inline padding/margins: the global reset overrides Tailwind spacing utilities.) */}
-        <div className="w-full" style={{ maxWidth: '2400px', margin: '0 auto', padding: '0 clamp(1rem, 3.5vw, 5rem)' }}>
-
-          <CategoryFilter
-            categories={[...CATEGORIES]}
-            active={activeCategory}
-            onChange={setActiveCategory}
-            counts={Object.fromEntries([
-              ["all", projects.length],
-              ...CATEGORIES.map((cat) => [cat.value, projects.filter((p) => inCategory(p, cat.value)).length]),
-            ])}
-          />
-
-          {/* Video Grid */}
-          {filteredProjects.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-[var(--color-text-muted)]">No projects in this category yet</p>
-            </div>
-          ) : (
-            <div className="work-groups">
-              {(() => {
-                const vertical = filteredProjects.filter((p) => p.aspectRatio === "9:16");
-                const landscape = filteredProjects.filter((p) => p.aspectRatio !== "9:16");
-                const single = vertical.length === 0 || landscape.length === 0;
-                const tabLabel = CATEGORIES.find((c) => c.value === activeCategory)?.label;
-                // Keyed by tab so switching categories starts a fresh carousel on its first clip
-                return (
-                  <>
-                    {vertical.length > 0 && (
-                      <WorkCarousel
-                        key={`v-${activeCategory}`}
-                        label={single && tabLabel ? tabLabel : "Short form, 9:16"}
-                        projects={vertical}
-                        orientation="vertical"
-                        onOpen={openFromCard}
-                      />
-                    )}
-                    {landscape.length > 0 && (
-                      <WorkCarousel
-                        key={`l-${activeCategory}`}
-                        label={single && tabLabel ? tabLabel : "Landscape, 16:9"}
-                        projects={landscape}
-                        orientation="landscape"
-                        onOpen={openFromCard}
-                      />
-                    )}
-                  </>
-                );
-              })()}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════ */}
-      {/* BEFORE / AFTER SECTION */}
-      {/* ═══════════════════════════════════════════ */}
-      {beforeAfterProjects.length > 0 && (
-        <section className="py-16 sm:py-24 bg-[var(--color-surface-950)]">
-          <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
-            <div className="text-center mb-10 sm:mb-14">
-              <h2 className="text-2xl sm:text-3xl font-bold font-[family-name:var(--font-display)]">
-                Before & After
-              </h2>
-              <p className="text-sm text-[var(--color-text-muted)] mt-2 max-w-md mx-auto">
-                Drag the slider to see the transformation
-              </p>
-            </div>
-
-            <div className="space-y-8">
-              {beforeAfterProjects.map((project) => (
-                <div key={project.id} className="space-y-3">
-                  <BeforeAfterSlider
-                    beforeSrc={project.beforeUrl!}
-                    afterSrc={project.afterUrl!}
-                    isVideo={
-                      project.beforeUrl!.match(/\.(mp4|webm|mov)$/i) !== null
-                    }
-                    className="aspect-video"
-                  />
-                  <p className="text-sm text-[var(--color-text-muted)] text-center font-[family-name:var(--font-display)]">
-                    {project.title}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-
-
       {/* ═══════════════════════════════════════════ */}
       {/* CONTACT SECTION */}
       {/* ═══════════════════════════════════════════ */}
@@ -732,7 +739,7 @@ export default function HomeClient({ projects, beforeAfterProjects, settings }: 
               <span>Let&apos;s make it move.</span>
             </h2>
             <p className="contact-sub">
-              Short-form, long-form, cinematic edits or motion design. Tell me what you&apos;re working on.
+              Promos, podcasts, short-form or cinematic edits. Tell me what you&apos;re working on.
             </p>
           </div>
 

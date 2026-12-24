@@ -156,9 +156,9 @@ export default function FeaturedProject({ onOpen, playerOpen = false }: Featured
       <div className="featured-inner">
         <div className="featured-info">
           <p className="featured-label">
-            <span className="featured-label-spot">Spotlight</span>
+            <span className="featured-label-spot">Promotional</span>
             <span className="featured-label-divider" aria-hidden="true" />
-            Featured Project
+            Spotlight
           </p>
           <h2 id="featured-title" className="featured-title">
             {p.title}

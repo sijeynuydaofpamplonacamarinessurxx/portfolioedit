@@ -14,10 +14,10 @@ function slugify(text: string) {
 }
 
 const creatorMap: Record<string, string> = {
-  "PART2-revised2-with subtitles3-final": "deanjoseph__",
   "1080p - FULL EDIT TRIAL": "joshukzz",
-  "$900PC-FINAL": "NwBuilds",
-  "FINAL2": "@mattinvestz",
+  "FOMO2": "@mattinvestz",
+  "BDYARNS": "FilmCy",
+  "MATCHAHAN": "FilmCy",
 };
 
 async function main() {
@@ -97,7 +97,7 @@ async function main() {
   // Podcast BTS (a cold open, filed under Podcast) was a collab with Vince Motion
   await prisma.project.updateMany({
     where: { slug: 'longforms-podcast-bts' },
-    data: { title: 'Podcast BTS', category: 'podcast',creator: 'VinceMotion', subcategory: 'Collab project' },
+    data: { title: 'Podcast BTS', category: 'podcast',creator: '@VinceMotion, @Maurits Markets', subcategory: 'Collab project' },
   });
 
   console.log('Done adding videos to the database!');

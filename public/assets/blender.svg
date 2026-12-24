@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">
+  <mask id="m"><rect width="24" height="24" fill="#fff"/><ellipse cx="15.1" cy="14.3" rx="4.7" ry="4" fill="#000"/></mask>
+  <g mask="url(#m)" fill="#fff" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="15.1" cy="14.3" rx="6.5" ry="5.4"/>
+    <path fill="none" d="M11.4 3.9 20.2 10.7M4.4 9h9M2.1 17.2 12.6 9"/>
+  </g>
+  <ellipse cx="15.1" cy="14.3" rx="2.7" ry="2.3" fill="#fff"/>
+</svg>
